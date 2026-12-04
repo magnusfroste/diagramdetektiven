@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Diagramdetektiven – lägesmått och diagram</title>
+  <meta name="description" content="Statistik för åk 7–9: medelvärde, median, typvärde och variationsbredd, välj rätt diagram, läs av diagram och avslöja diagram som vilseleder.">
+  <meta name="skolappar:version" content="1.0.0">
+  <meta name="skolappar:updated" content="2026-12-04">
+  <meta name="theme-color" content="#1d4e5f">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <!-- Skolappar's snippet: anonymous counts of how the app is used, for its maker. Remove the line to opt out. -->
+  <script src="https://www.skolappar.org/kotten.js" defer></script>
+</head>
+<body>
+  <main id="app" class="app">
+    <!-- Top left is Kotten's (Skolappar's home button): the bar starts to the right of it (style.css, .bar) -->
+    <header class="bar">
+      <button class="back" id="back" type="button" hidden aria-label="Tillbaka till stationerna">‹ Stationer</button>
+      <span class="score" id="score" aria-live="polite">⭐ 0</span>
+      <button class="icon" id="sound" type="button" aria-label="Ljud på" aria-pressed="true">🔊</button>
+    </header>
+
+    <section class="screen" id="home">
+      <h1>Diagramdetektiven</h1>
+      <p class="lead">Siffror kan ljuga – om du inte kan läsa dem. Lär dig lägesmåtten, välj rätt diagram och avslöja diagrammen som vill lura dig.</p>
+      <div class="stations">
+        <button class="station" data-go="lage" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><line x1="4" y1="40" x2="44" y2="40" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="33" r="5" fill="#2a7f8e"/><circle cx="24" cy="33" r="5" fill="#2a7f8e"/><circle cx="24" cy="21" r="5" fill="#2a7f8e"/><circle cx="36" cy="33" r="5" fill="#d9622b"/></svg><b>Lägesmåttlabbet</b><small>dra punkterna – se medel, median, typvärde och variationsbredd ändras</small><i id="star-lage"></i></button>
+        <button class="station" data-go="extrem" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><line x1="4" y1="34" x2="44" y2="34" stroke="currentColor" stroke-width="3"/><circle cx="8" cy="27" r="4" fill="#2a7f8e"/><circle cx="14" cy="27" r="4" fill="#2a7f8e"/><circle cx="20" cy="27" r="4" fill="#2a7f8e"/><circle cx="41" cy="25" r="6" fill="#d9622b"/></svg><b>Extremvärdet</b><small>en enda person drar iväg medelvärdet – men medianen?</small><i id="star-extrem"></i></button>
+        <button class="station" data-go="val" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="22" width="8" height="20" fill="#2a7f8e"/><rect x="17" y="12" width="8" height="30" fill="#2a7f8e"/><circle cx="37" cy="17" r="10" fill="#e0a526"/><path d="M37 17V7a10 10 0 0 1 10 10z" fill="#d9622b"/></svg><b>Rätt diagram</b><small>sortera: stapel, linje, cirkel eller spridning?</small><i id="star-val"></i></button>
+        <button class="station" data-go="las" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><polyline points="4,38 14,28 24,32 34,16 44,10" fill="none" stroke="#2a7f8e" stroke-width="4" stroke-linejoin="round"/><circle cx="34" cy="16" r="4" fill="#d9622b"/></svg><b>Läs diagrammet</b><small>tryck i diagrammet och läs av rätt</small><i id="star-las"></i></button>
+        <button class="station" data-go="lur" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="none" stroke="currentColor" stroke-width="4"/><line x1="29" y1="29" x2="43" y2="43" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="13" y="20" width="5" height="8" fill="#d9622b"/><rect x="21" y="13" width="5" height="15" fill="#d9622b"/></svg><b>Lurade diagram</b><small>kapad y-axel, 3D-tårta, utvald period – avslöja knepet</small><i id="star-lur"></i></button>
+        <button class="station" data-go="quiz" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="5" width="32" height="38" rx="5" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M15 18l4 4 8-8M15 32h18" fill="none" stroke="#2a7f8e" stroke-width="3.5" stroke-linecap="round"/></svg><b>Slutprovet</b><small>åtta blandade frågor, med förklaring</small><i id="star-quiz"></i></button>
+      </div>
+      <div class="row"><button class="secondary" data-go="info" type="button">För läraren</button></div>
+      <p class="fine">Gratis, utan konto och utan reklam. Ingenting om dig lämnar enheten.</p>
+    </section>
+
+    <!-- Station 1: drag data points, watch the measures of centre and spread -->
+    <section class="screen" id="lage" hidden>
+      <h2>Lägesmåttlabbet <span class="count" id="lage-count"></span></h2>
+      <p class="task play" id="lage-task"></p>
+      <div class="stage play">
+        <p class="cap" id="lage-ctx"></p>
+        <svg id="lage-svg" class="chart drag" viewBox="0 0 400 236" role="img" aria-label="Punktdiagram med sju punkter som går att dra"></svg>
+        <p class="tip">Dra en punkt – eller tryck på en punkt och sedan där den ska stå.</p>
+      </div>
+      <div class="stats play" id="lage-stats"></div>
+      <p class="feedback play" id="lage-fb" aria-live="assertive"></p>
+      <div class="row play"><button class="primary" id="lage-check" type="button">Kolla</button><button class="secondary" id="lage-next" type="button" hidden>Nästa</button></div>
+      <div id="lage-end" class="end"></div>
+    </section>
+
+    <!-- Station 2: one outlier on a slider -->
+    <section class="screen" id="extrem" hidden>
+      <h2>Extremvärdet <span class="count" id="ex-count"></span></h2>
+      <p class="task play" id="ex-task"></p>
+      <div class="stage play">
+        <p class="cap" id="ex-ctx"></p>
+        <svg id="ex-svg" class="chart" viewBox="0 0 400 150" role="img" aria-label="Värdena på en tallinje med medelvärde och median"></svg>
+        <div class="slide" id="ex-slide">
+          <button class="icon" id="ex-minus" type="button" aria-label="Minska extremvärdet">−</button>
+          <input type="range" id="ex-range" aria-label="Extremvärdet">
+          <button class="icon" id="ex-plus" type="button" aria-label="Öka extremvärdet">+</button>
+        </div>
+      </div>
+      <div class="stats play" id="ex-stats"></div>
+      <div class="choices play" id="ex-choices"></div>
+      <p class="feedback play" id="ex-fb" aria-live="assertive"></p>
+      <div class="row play"><button class="primary" id="ex-check" type="button">Kolla</button><button class="secondary" id="ex-next" type="button" hidden>Nästa</button></div>
+      <div id="ex-end" class="end"></div>
+    </section>
+
+    <!-- Station 3: sort situations into diagram types -->
+    <section class="screen" id="val" hidden>
+      <h2>Rätt diagram <span class="count" id="val-count"></span></h2>
+      <p class="task play">Vilket diagram passar bäst? Dra kortet till rätt låda – eller tryck på lådan.</p>
+      <div class="cardzone play"><div class="card" id="val-card" role="note"></div></div>
+      <div class="bins play" id="val-bins"></div>
+      <p class="feedback play" id="val-fb" aria-live="assertive"></p>
+      <div class="row play"><button class="secondary" id="val-next" type="button" hidden>Nästa</button></div>
+      <div id="val-end" class="end"></div>
+    </section>
+
+    <!-- Station 4: read a diagram -->
+    <section class="screen" id="las" hidden>
+      <h2>Läs diagrammet <span class="count" id="las-count"></span></h2>
+      <p class="task play" id="las-task"></p>
+      <div class="stage play">
+        <p class="cap" id="las-ctx"></p>
+        <svg id="las-svg" class="chart" viewBox="0 0 400 262" role="img" aria-label="Diagram"></svg>
+      </div>
+      <div class="choices play" id="las-choices"></div>
+      <p class="feedback play" id="las-fb" aria-live="assertive"></p>
+      <div class="row play"><button class="secondary" id="las-next" type="button" hidden>Nästa</button></div>
+      <div id="las-end" class="end"></div>
+    </section>
+
+    <!-- Station 5: misleading diagrams -->
+    <section class="screen" id="lur" hidden>
+      <h2>Lurade diagram <span class="count" id="lur-count"></span></h2>
+      <p class="headline play" id="lur-head"></p>
+      <div class="stage play">
+        <p class="cap" id="lur-ctx"></p>
+        <svg id="lur-svg" class="chart" viewBox="0 0 400 262" role="img" aria-label="Diagram"></svg>
+        <div class="ctl" id="lur-ctl"></div>
+      </div>
+      <p class="task play" id="lur-task"></p>
+      <div class="choices play" id="lur-choices"></div>
+      <p class="feedback play" id="lur-fb" aria-live="assertive"></p>
+      <div class="row play"><button class="secondary" id="lur-next" type="button" hidden>Nästa</button></div>
+      <div id="lur-end" class="end"></div>
+    </section>
+
+    <!-- The final quiz -->
+    <section class="screen" id="quiz" hidden>
+      <h2>Slutprovet <span class="count" id="q-count"></span></h2>
+      <p class="question play" id="q-text"></p>
+      <div class="choices play" id="q-choices"></div>
+      <p class="feedback play" id="q-fb" aria-live="assertive"></p>
+      <div class="row play"><button class="secondary" id="q-next" type="button" hidden>Nästa fråga</button></div>
+      <div id="q-end" class="end"></div>
+    </section>
+
+    <!-- For the teacher -->
+    <section class="screen" id="info" hidden>
+      <h2>För läraren</h2>
+      <div class="infocard">
+        <h3>Det här övar appen (Lgr22, matematik åk 7–9)</h3>
+        <ul>
+          <li><b>MA.7-9.4.4</b> – Lägesmått och spridningsmått samt hur de används för bedömning av resultat vid statistiska undersökningar.</li>
+          <li><b>MA.7-9.4.3</b> – Tabeller, diagram och grafer samt hur de tolkas och används för att beskriva resultat av egna och andras undersökningar, såväl med som utan digitala verktyg.</li>
+        </ul>
+        <h3>Så kan du använda den på en lektion</h3>
+        <ol>
+          <li>Starta med Lägesmåttlabbet på projektorn: låt klassen gissa vad som händer med medel och median innan du drar en punkt.</li>
+          <li>Eleverna arbetar två och två med Extremvärdet, Rätt diagram och Läs diagrammet (10–15 min) och förklarar sina val för varandra.</li>
+          <li>Avsluta med Lurade diagram och be eleverna hitta ett eget vilseledande diagram i nyheter eller reklam till nästa lektion.</li>
+        </ol>
+        <h3>Bra att veta</h3>
+        <p>Uppgifterna slumpas varje gång. Efter ett fel svar visas en uträkning eller förklaring, och eleven får försöka igen. Stjärnorna sparas bara på enheten. Inget konto, ingen inloggning, inget skickas iväg.</p>
+      </div>
+      <div class="row"><button class="primary" data-go="home" type="button">Till stationerna</button></div>
+    </section>
+  </main>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
